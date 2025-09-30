@@ -1,5 +1,6 @@
 const http = require('http');
 const fs = require('fs');
+const url = require('url');
 
 // const myServer = http.createServer((req, res) => {
 //     console.log("Request Rec....");
@@ -16,15 +17,22 @@ const fs = require('fs');
 
 
 const myServer = http.createServer((req,res) => {
+    if(req.url === '/favicon.ico') return res.end;
     const log = `${Date.now()}: ${req.url}  'Req Rec.....\n'`;
+    const myUrl = url.parse(req.url, true);
+    console.log(myUrl)
     fs.appendFile('logi.txt', log, (err, data) => {
-        switch(req.url){
+        switch(myUrl.pathname){
             case '/':
                 res.end("Hello this is Homepage")
                 break;
             case '/about':
-                res.end("My name is Naveed")
+                const username = myUrl.query.myname;
+                res.end(`Hi, ${username}`)
                 break;
+            case '/search':
+                const search = myUrl.query.search_query;
+                res.end(`Here are your results for ${search}`)
             default :
                 res.end("Error 404")
                 break;
